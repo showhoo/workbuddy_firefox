@@ -1,0 +1,37 @@
+{
+  "action": {
+    "default_icon": {
+      "128": "icons/icon-128.png",
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png"
+    },
+    "default_popup": "popup.html",
+    "default_title": "WorkBuddy"
+  },
+  "background": {
+    "scripts": ["background.js"]
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "workbuddy-firefox@showhoo.dev",
+      "strict_min_version": "142.0",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
+    }
+  },
+  "default_locale": "en",
+  "description": "__MSG_extensionDescription__",
+  "host_permissions": ["http://*/*", "https://*/*"],
+  "icons": {
+    "128": "icons/icon-128.png",
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png"
+  },
+  "manifest_version": 3,
+  "name": "WorkBuddy",
+  "permissions": ["tabs", "scripting", "webNavigation", "nativeMessaging", "alarms", "storage"],
+  "version": "0.3.0"
+}

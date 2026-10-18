@@ -1,0 +1,21 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>workbuddy synthetic input test</title></head>
+<body>
+<button id="btn">Click me</button>
+<input id="inp" placeholder="type here">
+<textarea id="ta"></textarea>
+<div id="scroller" style="height:200px;width:300px;overflow:auto"><div style="height:2000px;background:#eee"></div></div>
+<script>
+window.clicked = 0;
+window.dblclicked = false;
+window.typed = "";
+window.keyLog = [];
+document.getElementById('btn').addEventListener('click', function () { window.clicked++; });
+document.getElementById('btn').addEventListener('dblclick', function () { window.dblclicked = true; });
+document.getElementById('inp').addEventListener('input', function (e) { window.typed = e.target.value; });
+document.getElementById('inp').addEventListener('change', function () { window.changed = true; });
+document.getElementById('inp').addEventListener('keydown', function (e) { window.keyLog.push(e.key); });
+</script>
+</body>
+</html>
