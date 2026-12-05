@@ -33,3 +33,15 @@ The `<all_urls>` host permission and the `scripting` permission are used solely 
 ## License & provenance
 
 All rights to the original WorkBuddy extension code belong to its publisher. This repository exists solely for personal interoperability with the WorkBuddy desktop application; it is not affiliated with or endorsed by the original publisher.
+
+## Maintainer
+
+<p>
+  <a href="https://tiwa.si/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://tiwa.si/assets/brand/badge-maintained-dark.svg">
+      <source media="(prefers-color-scheme: light)" srcset="https://tiwa.si/assets/brand/badge-maintained-light.svg">
+      <img alt="Maintained by tiwa.si" src="https://tiwa.si/assets/brand/badge-maintained-dark.svg" height="28">
+    </picture>
+  </a>
+</p>
