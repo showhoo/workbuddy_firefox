@@ -1,0 +1,8 @@
+*.xpi
+*.zip
+.amo-upload-uuid
+.DS_Store
+Thumbs.db
+signed-listed/
+signed-unlisted/
+__pycache__/

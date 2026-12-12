@@ -1,0 +1,55 @@
+{
+  "slug": "workbuddy",
+  "categories": {
+    "firefox": [
+      "web-development",
+      "tabs"
+    ]
+  },
+  "tags": [
+    "privacy",
+    "search"
+  ],
+  "name": {
+    "en-US": "WorkBuddy — AI Browser Automation",
+    "zh-CN": "WorkBuddy — AI 浏览器自动化协作插件",
+    "zh-TW": "WorkBuddy — AI 瀏覽器自動化協作擴充"
+  },
+  "summary": {
+    "en-US": "Connect Firefox tabs to the WorkBuddy desktop agent for local page inspection, DOM automation, and screenshots. Zero telemetry.",
+    "zh-CN": "将 Firefox 标签页连接至 WorkBuddy 桌面客户端，实现本地页面读取、表单操作与截图协作，无任何遥测。",
+    "zh-TW": "將 Firefox 分頁連線至 WorkBuddy 桌面用戶端，實現本機頁面讀取、表單操作與截圖協作，絕無任何遙測。"
+  },
+  "homepage": {
+    "en-US": "https://github.com/showhoo/workbuddy_firefox",
+    "zh-CN": "https://github.com/showhoo/workbuddy_firefox",
+    "zh-TW": "https://github.com/showhoo/workbuddy_firefox"
+  },
+  "support_url": {
+    "en-US": "https://github.com/showhoo/workbuddy_firefox/issues",
+    "zh-CN": "https://github.com/showhoo/workbuddy_firefox/issues",
+    "zh-TW": "https://github.com/showhoo/workbuddy_firefox/issues"
+  },
+  "version": {
+    "license": "MIT",
+    "compatibility": [
+      "firefox"
+    ],
+    "release_notes": {
+      "en-US": "• Added automatic support and seamless failover between WorkBuddy CN (com.workbuddy.extension) and WorkBuddy AI international (com.workbuddy_ai.extension) desktop clients.\n• Updated popup one-click registration commands across Windows, macOS, and Linux (plus install-firefox-host.ps1) to detect both hosts and authorize both AMO Listed (workbuddy-firefox@showhoo.dev) and GitHub Self-Hosted (workbuddy-firefox-github@showhoo.dev) IDs.\n• Hardened release packaging to exclude hidden upload metadata files.",
+      "zh-CN": "• 新增对 WorkBuddy 海外版（com.workbuddy_ai.extension）的完整支持，与国内版（com.workbuddy.extension）自动探测并无缝切换连接。\n• 修复弹窗内三平台（Windows / macOS / Linux）一键注册命令与 install-firefox-host.ps1，同步探测国内外双端主机并同时授权 AMO 官方商店版与 GitHub 自托管版双扩展 ID。\n• 优化打包脚本，自动排除隐藏元数据文件。",
+      "zh-TW": "• 新增對 WorkBuddy 海外版（com.workbuddy_ai.extension）的完整支援，與國內版（com.workbuddy.extension）自動偵測並無縫切換連線。\n• 修正彈窗內三平台（Windows / macOS / Linux）一鍵註冊命令與 install-firefox-host.ps1，同步偵測雙端主機並同時授權 AMO 官方商店版與 GitHub 自託管版雙擴充 ID。\n• 最佳化打包腳本，自動排除隱藏中繼資料檔案。"
+    },
+    "approval_notes": "Reviewer notes — WorkBuddy for Firefox 0.4.2.\n\nReproducibility: built directly from extension/ in workbuddy-firefox-0.4.2-source.zip via `python -I build_release.py` (no bundler or external dependencies required; background.js and popup.js are plain JavaScript).\n\nArchitecture & Test Setup: WorkBuddy for Firefox relays browser commands from either the domestic WorkBuddy desktop application (`com.workbuddy.extension`) or the international WorkBuddy AI desktop application (`com.workbuddy_ai.extension`) over standard Native Messaging with automatic failover. On Windows, `install-firefox-host.ps1` (and the built-in popup commands across Windows, macOS, and Linux) detects installed hosts and registers `browser-extension-native-host` for both `workbuddy-firefox@showhoo.dev` (AMO Listed) and `workbuddy-firefox-github@showhoo.dev` (GitHub Unlisted). When neither desktop host is available, the popup shows a clear setup state with 1-click troubleshooting guidance.\n\nPrivacy & Permissions: `data_collection_permissions.required` is `[\"none\"]`. Zero analytics or remote executable code. `tabs`, `scripting`, `webNavigation`, `http://*/*`, `https://*/*` are used strictly on tabs controlled inside an active WorkBuddy desktop task; `alarms` and `storage` persist local UI/lease state; `nativeMessaging` communicates solely with the local desktop host."
+  },
+  "description": {
+    "en-US": "Bridge your Firefox browser with the WorkBuddy desktop application—100% local, fast, and free of telemetry.\n\nWorkBuddy for Firefox lets your installed WorkBuddy desktop client (domestic com.workbuddy.extension or international WorkBuddy AI com.workbuddy_ai.extension) inspect open web pages, fill forms, run page scripts, and capture tab screenshots safely on tabs you choose.\n\nKey Features\n• Native Messaging Bridge: Communicates directly with com.workbuddy.extension or com.workbuddy_ai.extension on your machine with automatic failover and no open network ports.\n• Visual Task Feedback: Displays a subtle active-tab indicator while WorkBuddy automates a page, with instant manual release.\n• Clear Connection Status: Popup shows live host diagnostics, desktop runtime status, and localized English / Chinese / Traditional Chinese UI.\n• Zero Telemetry: No tracking, analytics, or external servers—data flows only between Firefox and your local WorkBuddy desktop app.\n\nQuick Start\n• Install WorkBuddy for Firefox.\n• Ensure WorkBuddy Desktop has enabled Browser Control at least once.\n• Run the popup setup command (or install-firefox-host.ps1 on Windows) once so Firefox recognizes com.workbuddy.extension / com.workbuddy_ai.extension.\n• Click Recheck (or restart Firefox if prompted) and ask WorkBuddy Desktop to work with your tabs.\n\nRequirements & Support\n• Requires WorkBuddy Desktop (Firefox add-on alone shows disconnected guidance until the local host is registered).\n• Source code & setup script: https://github.com/showhoo/workbuddy_firefox",
+    "zh-CN": "将日常使用的 Firefox 浏览器直接接入 WorkBuddy 桌面客户端（支持国内版与海外版 WorkBuddy AI）——纯本地通信、零遥测、即点即用。\n\nWorkBuddy for Firefox 通过 Firefox Native Messaging 将浏览器标签页安全桥接至本机 WorkBuddy 桌面端（com.workbuddy.extension 与 com.workbuddy_ai.extension 自动切换），辅助完成网页内容读取、表单填写、脚本执行与标签页截图。\n\n核心功能\n• 本地安全桥接：直接通过 com.workbuddy.extension / com.workbuddy_ai.extension 管道与本机桌面客户端通信，自动适配国内版与海外版，无需开放公网端口。\n• 可视化状态提示：弹窗实时展示桌面端连接状态、错误诊断与多语言引导（支持简体中文、繁体中文、英文）。\n• 工作期清晰提示：Agent 操作网页期间呈现轻量边框提示，支持随时接管与释放标签页。\n• 隐私零遥测：不含任何统计埋点或第三方上传，数据仅在 Firefox 与你本机的 WorkBuddy 桌面端之间流转。\n\n快速上手（仅需一次授权）\n• 安装 WorkBuddy for Firefox 扩展。\n• 确认 WorkBuddy 桌面端已启用过一次「浏览器控制」（生成本地 Native Host）。\n• 运行弹窗内的一键注册命令（或仓库附带的 install-firefox-host.ps1）完成本地主机注册，点击重新检测即可自动连接。\n\n使用前提与支持\n• 需搭配本机 WorkBuddy 桌面客户端使用；未检测到桌面端时，扩展弹窗会自动给出排查与安装引导。\n• 开源仓库与问题反馈：https://github.com/showhoo/workbuddy_firefox",
+    "zh-TW": "將日常使用的 Firefox 瀏覽器直接接入 WorkBuddy 桌面用戶端（支援國內版與海外版 WorkBuddy AI）——純本機通訊、零遙測、安全可控。\n\nWorkBuddy for Firefox 透過 Firefox Native Messaging 將分頁安全橋接至本機 WorkBuddy 桌面端（com.workbuddy.extension 與 com.workbuddy_ai.extension 自動切換），協助完成網頁內容讀取、表單填寫、腳本執行與分頁截圖。\n\n核心功能\n• 本機安全橋接：經由 com.workbuddy.extension / com.workbuddy_ai.extension 通道與本機桌面用戶端通訊，無需開放任何網路連接埠。\n• 清晰連線診斷：彈窗即時顯示本機主機註冊狀態、錯誤診斷與簡繁英三語操作引導。\n• 工作指示邊框：Agent 操作網頁期間顯示輕量邊框提示，隨時可手動接管或釋放分頁。\n• 隱私零遙測：無統計追蹤與外部上傳，資料僅在 Firefox 與本機 WorkBuddy 之間傳輸。\n\n快速上手\n• 安裝 WorkBuddy for Firefox 擴充功能。\n• 確認 WorkBuddy 桌面端已啟用過一次「瀏覽器控制」。\n• 執行彈窗內的一鍵註冊命令（或專案中的 install-firefox-host.ps1）完成註冊後點擊重新檢測即可連線。\n\n原始碼與問題回報：https://github.com/showhoo/workbuddy_firefox"
+  },
+  "privacy_policy": {
+    "en-US": "WorkBuddy for Firefox does not collect, store externally, or sell any telemetry or browsing history. When you trigger a task in WorkBuddy Desktop, requested page text, URLs, and tab screenshots are sent exclusively through Mozilla Native Messaging (com.workbuddy.extension or com.workbuddy_ai.extension) to the local WorkBuddy application on your device.",
+    "zh-CN": "WorkBuddy for Firefox 不收集任何统计埋点或后台浏览记录。仅在你主动发起 WorkBuddy 桌面端任务时，将当前任务所需的页面内容、URL 与截图通过本地 Native Messaging（com.workbuddy.extension 或 com.workbuddy_ai.extension）传输给本机桌面客户端。",
+    "zh-TW": "WorkBuddy for Firefox 不收集任何統計遙測或背景瀏覽紀錄。僅於您主動發起 WorkBuddy 桌面端任務時，將當下任務所需的頁面內容、URL 與截圖透過本機 Native Messaging（com.workbuddy.extension 或 com.workbuddy_ai.extension）傳送至本機桌面用戶端。"
+  }
+}

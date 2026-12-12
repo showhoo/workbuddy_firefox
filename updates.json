@@ -1,0 +1,18 @@
+{
+  "addons": {
+    "workbuddy-firefox-github@showhoo.dev": {
+      "updates": [
+        {
+          "version": "0.4.2",
+          "update_link": "https://github.com/showhoo/workbuddy_firefox/releases/download/v0.4.2/workbuddy-firefox-0.4.2-github.xpi",
+          "update_hash": "sha256:b066080dfeb211d316a9487996a720eb39d26afa05ea4e184bc65c459aeab2e1",
+          "applications": {
+            "gecko": {
+              "strict_min_version": "142.0"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

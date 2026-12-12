@@ -67,6 +67,42 @@
    "statusDisconnectedDetail": {
       "message": "請檢查 WorkBuddy 是否已正確安裝並正在執行。"
    },
+   "statusHostMissing": {
+      "message": "需要完成接入註冊"
+   },
+   "statusHostMissingDetail": {
+      "message": "Firefox 接入元件未註冊，依下方兩步操作即可連線 WorkBuddy。"
+   },
+   "setupStep1": {
+      "message": "安裝並執行 WorkBuddy 桌面端，並在其中啟用一次「瀏覽器控制」（首次啟用會自動下載接入元件）。"
+   },
+   "setupStep2": {
+      "message": "點擊下方按鈕複製註冊命令，貼上至終端機（Windows 為 PowerShell）執行，完成 Firefox 接入註冊。"
+   },
+   "setupCopy": {
+      "message": "複製註冊命令"
+   },
+   "setupCopied": {
+      "message": "已複製 ✓"
+   },
+   "setupCopyFailed": {
+      "message": "複製失敗，請手動選取命令複製"
+   },
+   "setupRecheck": {
+      "message": "重新檢測"
+   },
+   "setupPlatformLabel": {
+      "message": "目前平台"
+   },
+   "setupPlatformWin": {
+      "message": "Windows（PowerShell）"
+   },
+   "setupPlatformMac": {
+      "message": "macOS（終端機）"
+   },
+   "setupPlatformLinux": {
+      "message": "Linux（終端機）"
+   },
    "tabKindClaimed": {
       "message": "接管"
    },

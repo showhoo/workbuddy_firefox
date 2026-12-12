@@ -1,7 +1,10 @@
 // Generated from @genie/workbuddy-browser-extension.
-// Firefox port (v0.3.0): chrome.debugger (CDP) replaced with a synthetic-input
-// layer + tabs.captureTab screenshots; chrome.tabGroups removed; provider_hello
-// reports an official Chromium extension id for desktop relay compatibility.
+// Firefox port (v0.3.0 base; v0.4.0 adds connection-error classification, host_missing
+// state and popup setup-guide relay; v0.4.2 adds automatic dual-host failover
+// between com.workbuddy.extension and com.workbuddy_ai.extension):
+// chrome.debugger (CDP) replaced with a synthetic-input layer + tabs.captureTab
+// screenshots; chrome.tabGroups removed; provider_hello reports an official Chromium
+// extension id for desktop relay compatibility.
 // Native Messaging protocol, lease manager and popup logic are unchanged.
 
 // ../workbuddy-browser-use/src/protocol/index.ts
@@ -2616,8 +2619,8 @@ function isJournalEntry(value) {
 }
 
 // src/native-port.ts
-function consumeNativeDisconnectError(runtime) {
-  return runtime.lastError?.message;
+function consumeNativeDisconnectError(runtime, disconnectedPort) {
+  return disconnectedPort?.error?.message || runtime.lastError?.message;
 }
 
 // src/provider-lifecycle-barrier.ts
@@ -2642,18 +2645,69 @@ var ProviderLifecycleBarrier = class {
 // official locally-installed Chromium id instead. The native host only sees
 // stdio JSON, so this is purely a compatibility handshake value.
 var WORKBUDDY_FIREFOX_EXTENSION_ID = "kkjblpnnljnmbhaaakgcmfioipgamgii";
-var HOST_NAME = "com.workbuddy.extension";
+var HOST_NAMES = ["com.workbuddy.extension", "com.workbuddy_ai.extension"];
+var HOST_NAME = HOST_NAMES[0];
 var RECONNECT_ALARM = "browser-mcp-extension-reconnect";
 var RETRY_DELAY_MS = 5e3;
+var FAST_FALLBACK_DELAY_MS = 50;
 var MAX_PROVIDER_INFLIGHT = 256;
 var manager = new LeaseManager();
 var lifecycle = new ProviderLifecycleBarrier();
 var port;
+var activeHostName;
+var currentHostIndex = 0;
 var providerEpoch;
 var ready = false;
 var lastConnectionError;
+var lastConnectionErrorKind;
+var cycleErrors = /* @__PURE__ */ new Map();
 var reconnectTimer;
 var inflightCommands = /* @__PURE__ */ new Set();
+function classifyConnectionError(message) {
+  const value = String(message ?? "").toLowerCase();
+  if (value.includes("no such native application") || value.includes("not registered") || value.includes("cannot find the native") || value.includes("host not found")) {
+    return "host_missing";
+  }
+  return void 0;
+}
+function recordConnectionError(message) {
+  lastConnectionError = message;
+  lastConnectionErrorKind = classifyConnectionError(message);
+}
+function isFallbackPending() {
+  return cycleErrors.size > 0 && cycleErrors.size < HOST_NAMES.length;
+}
+function finalizeCycleFailure() {
+  const entries = HOST_NAMES.map((name) => cycleErrors.get(name)).filter(Boolean);
+  if (entries.length > 0 && entries.every((entry) => entry.kind === "host_missing")) {
+    lastConnectionErrorKind = "host_missing";
+    lastConnectionError = entries.map((entry) => entry.message).join("; ");
+  } else {
+    const nonMissing = entries.find((entry) => entry.kind !== "host_missing") ?? entries[0];
+    lastConnectionErrorKind = void 0;
+    lastConnectionError = nonMissing?.message ?? "WorkBuddy Native Host disconnected";
+  }
+  cycleErrors.clear();
+}
+function handleHostFailure(hostName, message, wasReady) {
+  const kind = classifyConnectionError(message);
+  if (wasReady) {
+    cycleErrors.clear();
+    recordConnectionError(message);
+    const idx = HOST_NAMES.indexOf(hostName);
+    if (idx >= 0) {
+      currentHostIndex = idx;
+    }
+    return RETRY_DELAY_MS;
+  }
+  cycleErrors.set(hostName, { message, kind });
+  currentHostIndex = (currentHostIndex + 1) % HOST_NAMES.length;
+  if (cycleErrors.size < HOST_NAMES.length) {
+    return FAST_FALLBACK_DELAY_MS;
+  }
+  finalizeCycleFailure();
+  return RETRY_DELAY_MS;
+}
 chrome.alarms.create(RECONNECT_ALARM, { periodInMinutes: 1 }).catch(() => void 0);
 chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name === RECONNECT_ALARM) {
@@ -2669,68 +2723,139 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
     manager.handleTabUpdated(tabId).catch(() => void 0);
   }
 });
-chrome.runtime.onMessage.addListener((raw, _sender, sendResponse) => {
+chrome.runtime.onMessage.addListener((raw, sender, sendResponse) => {
+  if (sender?.id !== chrome.runtime.id || sender?.tab) {
+    return false;
+  }
   if (!isPopupRequest(raw)) {
     return false;
   }
   if (raw.type === "popup_status_request") {
-    popupStatus().then(sendResponse).catch(() => void 0);
+    popupStatus().then(sendResponse).catch((error) => {
+      sendResponse({
+        version: chrome.runtime.getManifest().version,
+        connection: {
+          state: "unavailable",
+          error: error instanceof Error ? error.message : String(error)
+        },
+        sessions: []
+      });
+    });
     return true;
   }
-  manager.focusControlledTab(raw.tabId).then((focused) => sendResponse({ focused })).catch(() => void 0);
+  if (raw.type === "popup_reconnect_request") {
+    if (reconnectTimer !== void 0) {
+      clearTimeout(reconnectTimer);
+      reconnectTimer = void 0;
+    }
+    (async () => {
+      if (!port) {
+        cycleErrors.clear();
+        await connect().catch(() => void 0);
+        for (let i = 0; i < 10; i++) {
+          if (ready || !port && !connectInFlight && !isFallbackPending()) {
+            break;
+          }
+          await new Promise((resolve) => setTimeout(resolve, 40));
+        }
+      }
+      const status = await popupStatus();
+      sendResponse({ requested: true, status });
+    })().catch((error) => {
+      sendResponse({
+        requested: false,
+        error: error instanceof Error ? error.message : String(error)
+      });
+    });
+    return true;
+  }
+  manager.focusControlledTab(raw.tabId).then((focused) => sendResponse({ focused })).catch(() => sendResponse({ focused: false }));
   return true;
 });
 connect().catch(() => void 0);
+var connectInFlight = false;
 async function connect() {
-  await lifecycle.wait();
-  if (port) {
+  if (connectInFlight) {
     return;
   }
-  let next;
+  connectInFlight = true;
   try {
-    next = chrome.runtime.connectNative(HOST_NAME);
-  } catch (error) {
-    lastConnectionError = error instanceof Error ? error.message : String(error);
-    scheduleReconnect();
-    return;
-  }
-  port = next;
-  lastConnectionError = void 0;
-  providerEpoch = void 0;
-  ready = false;
-  next.onMessage.addListener((message) => {
-    handleMessage(next, message).catch(() => void 0);
-  });
-  next.onDisconnect.addListener(() => {
-    lastConnectionError = consumeNativeDisconnectError(chrome.runtime) ?? "WorkBuddy Native Host 已断开";
-    if (port !== next) {
+    if (reconnectTimer !== void 0) {
+      clearTimeout(reconnectTimer);
+      reconnectTimer = void 0;
+    }
+    await lifecycle.wait();
+    if (port) {
       return;
     }
-    port = void 0;
-    ready = false;
+    const hostName = HOST_NAMES[currentHostIndex % HOST_NAMES.length];
+    let next;
+    try {
+      next = chrome.runtime.connectNative(hostName);
+    } catch (error) {
+      const delay = handleHostFailure(hostName, error instanceof Error ? error.message : String(error), false);
+      scheduleReconnect(delay);
+      return;
+    }
+    port = next;
+    activeHostName = hostName;
     providerEpoch = void 0;
-    inflightCommands.clear();
-    lifecycle.run(() => manager.cleanupAll()).finally(scheduleReconnect).catch(() => void 0);
-  });
-  next.postMessage({
-    type: "provider_hello",
-    protocol_min: BROWSER_PROVIDER_PROTOCOL_VERSION,
-    protocol_max: BROWSER_PROVIDER_PROTOCOL_VERSION,
-    extension_id: WORKBUDDY_FIREFOX_EXTENSION_ID,
-    extension_version: chrome.runtime.getManifest().version,
-    browser_family: "chrome",
-    browser_name: "Firefox",
-    profile: "Default"
-  });
+    ready = false;
+    next.onMessage.addListener((message) => {
+      handleMessage(next, message).catch(() => void 0);
+    });
+    next.onDisconnect.addListener((disconnectedPort) => {
+      const disconnectErr = consumeNativeDisconnectError(chrome.runtime, disconnectedPort ?? next) ?? "WorkBuddy Native Host disconnected";
+      if (port !== next) {
+        return;
+      }
+      const wasReady = ready;
+      port = void 0;
+      activeHostName = void 0;
+      ready = false;
+      providerEpoch = void 0;
+      inflightCommands.clear();
+      const delay = handleHostFailure(hostName, disconnectErr, wasReady);
+      lifecycle.run(() => manager.cleanupAll()).finally(() => scheduleReconnect(delay)).catch(() => void 0);
+    });
+    try {
+      next.postMessage({
+        type: "provider_hello",
+        protocol_min: BROWSER_PROVIDER_PROTOCOL_VERSION,
+        protocol_max: BROWSER_PROVIDER_PROTOCOL_VERSION,
+        extension_id: WORKBUDDY_FIREFOX_EXTENSION_ID,
+        extension_version: chrome.runtime.getManifest().version,
+        browser_family: "chrome",
+        browser_name: "Firefox",
+        profile: "Default"
+      });
+    } catch (error) {
+      const errMsg = error instanceof Error ? error.message : String(error);
+      if (port === next) {
+        port = void 0;
+        activeHostName = void 0;
+        ready = false;
+        providerEpoch = void 0;
+      }
+      try {
+        next.disconnect();
+      } catch {
+      }
+      const delay = handleHostFailure(hostName, errMsg, false);
+      scheduleReconnect(delay);
+    }
+  } finally {
+    connectInFlight = false;
+  }
 }
-function scheduleReconnect() {
+function scheduleReconnect(delayMs = RETRY_DELAY_MS) {
   if (reconnectTimer !== void 0) {
     return;
   }
   reconnectTimer = setTimeout(() => {
     reconnectTimer = void 0;
     connect().catch(() => void 0);
-  }, RETRY_DELAY_MS);
+  }, delayMs);
 }
 async function handleMessage(activePort, raw) {
   if (port !== activePort || !raw || typeof raw !== "object") {
@@ -2751,6 +2876,12 @@ async function handleMessage(activePort, raw) {
       if (port === activePort && providerEpoch === message.provider_epoch) {
         ready = true;
         lastConnectionError = void 0;
+        lastConnectionErrorKind = void 0;
+        cycleErrors.clear();
+        const idx = HOST_NAMES.indexOf(activeHostName);
+        if (idx >= 0) {
+          currentHostIndex = idx;
+        }
       }
       return;
     }
@@ -2805,11 +2936,13 @@ async function handleMessage(activePort, raw) {
   }
 }
 async function popupStatus() {
+  const state = ready ? "connected" : port || isFallbackPending() ? "connecting" : lastConnectionErrorKind === "host_missing" ? "host_missing" : "unavailable";
   return {
     version: chrome.runtime.getManifest().version,
     connection: {
-      state: ready ? "connected" : port ? "connecting" : "unavailable",
-      ...lastConnectionError ? { error: lastConnectionError } : {}
+      state,
+      ...ready && activeHostName ? { hostName: activeHostName } : {},
+      ...!ready && lastConnectionError ? { error: lastConnectionError } : {}
     },
     sessions: ready ? await manager.popupSessions() : []
   };
@@ -2819,7 +2952,7 @@ function isPopupRequest(value) {
     return false;
   }
   const message = value;
-  return message.type === "popup_status_request" || message.type === "popup_focus_tab" && typeof message.tabId === "number" && Number.isSafeInteger(message.tabId);
+  return message.type === "popup_status_request" || message.type === "popup_reconnect_request" || message.type === "popup_focus_tab" && typeof message.tabId === "number" && Number.isSafeInteger(message.tabId);
 }
 async function runCommand(activePort, message) {
   let response;

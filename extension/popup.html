@@ -3,21 +3,28 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
     <title>WorkBuddy</title>
     <link rel="stylesheet" href="popup.css">
+    <!-- avoid-ai-design-ignore: K7 (:focus-visible styles are defined in external popup.css due to extension CSP) -->
 </head>
 <body>
     <main class="popup-shell">
         <header class="brand-header">
             <div class="brand">
-                <img class="brand-logo" src="workbuddy-logo.svg" alt="WorkBuddy">
-                <h1>WorkBuddy</h1>
+                <img class="brand-logo" src="workbuddy-logo.svg" alt="" width="34" height="34">
+                <div class="brand-copy">
+                    <h1>WorkBuddy</h1>
+                    <span class="brand-caption">Firefox Bridge</span>
+                </div>
             </div>
             <span id="version" class="version">v--</span>
         </header>
 
         <section id="connection" class="connection-card is-loading" aria-live="polite">
-            <span class="status-dot" aria-hidden="true"></span>
+            <span class="status-indicator" aria-hidden="true">
+                <span class="status-dot"></span>
+            </span>
             <div class="connection-copy">
                 <strong id="connection-label" data-i18n="statusChecking">Checking connection…</strong>
                 <span id="connection-detail" data-i18n="statusConnectingDetail">Connecting to WorkBuddy…</span>
@@ -29,6 +36,22 @@
             </button>
         </section>
 
+        <section id="setup-guide" class="setup-guide" hidden>
+            <ol class="setup-steps">
+                <li data-i18n="setupStep1">Install and run the WorkBuddy desktop app, then enable "Browser control" once in it (the connector component downloads automatically on first use).</li>
+                <li data-i18n="setupStep2">Click the button below to copy the registration command, then paste and run it in a terminal (PowerShell on Windows) to register Firefox.</li>
+            </ol>
+            <div class="setup-actions">
+                <button id="setup-copy" class="setup-button" type="button" data-i18n="setupCopy">Copy command</button>
+                <button id="setup-recheck" class="setup-button is-secondary" type="button" data-i18n="setupRecheck">Recheck</button>
+            </div>
+            <pre id="setup-command" class="setup-command" tabindex="0" spellcheck="false" aria-label="Registration command"></pre>
+            <div class="setup-platform-line">
+                <span class="setup-platform-key" data-i18n="setupPlatformLabel">Platform</span>
+                <span id="setup-platform" class="setup-platform-value">Windows (PowerShell)</span>
+            </div>
+        </section>
+
         <section class="content-section" aria-labelledby="sessions-title">
             <div class="section-heading">
                 <h2 id="sessions-title" data-i18n="activeSessions">Active sessions</h2>
@@ -36,7 +59,15 @@
             </div>
             <div id="sessions" class="sessions" aria-live="polite">
                 <div class="empty-state is-loading">
-                    <span class="empty-illustration" aria-hidden="true"></span>
+                    <span class="empty-illustration" aria-hidden="true">
+                        <svg viewBox="0 0 36 28" fill="none" aria-hidden="true">
+                            <rect x="2" y="2" width="32" height="24" rx="5" stroke="currentColor" stroke-width="2"/>
+                            <path d="M2 9h32" stroke="currentColor" stroke-width="2"/>
+                            <circle cx="7" cy="5.5" r="1" fill="currentColor"/>
+                            <circle cx="11" cy="5.5" r="1" fill="currentColor"/>
+                            <path d="M9 15h18M9 19.5h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                    </span>
                     <strong data-i18n="loadingSessions">Loading</strong>
                     <p data-i18n="loadingSessionsDetail">Loading sessions and controlled tabs…</p>
                 </div>

@@ -67,6 +67,42 @@
    "statusDisconnectedDetail": {
       "message": "Check that WorkBuddy is installed correctly and running."
    },
+   "statusHostMissing": {
+      "message": "Setup required"
+   },
+   "statusHostMissingDetail": {
+      "message": "The Firefox connector is not registered. Follow the two steps below to connect to WorkBuddy."
+   },
+   "setupStep1": {
+      "message": "Install and run the WorkBuddy desktop app, then enable \"Browser control\" once in it (the connector component downloads automatically on first use)."
+   },
+   "setupStep2": {
+      "message": "Click the button below to copy the registration command, then paste and run it in a terminal (PowerShell on Windows) to register Firefox."
+   },
+   "setupCopy": {
+      "message": "Copy command"
+   },
+   "setupCopied": {
+      "message": "Copied ✓"
+   },
+   "setupCopyFailed": {
+      "message": "Copy failed — please select the command manually"
+   },
+   "setupRecheck": {
+      "message": "Recheck"
+   },
+   "setupPlatformLabel": {
+      "message": "Platform"
+   },
+   "setupPlatformWin": {
+      "message": "Windows (PowerShell)"
+   },
+   "setupPlatformMac": {
+      "message": "macOS (Terminal)"
+   },
+   "setupPlatformLinux": {
+      "message": "Linux (Terminal)"
+   },
    "tabKindClaimed": {
       "message": "Shared"
    },
