@@ -5,7 +5,7 @@
         {
           "version": "0.4.3",
           "update_link": "https://github.com/showhoo/workbuddy_firefox/releases/download/v0.4.3/workbuddy-firefox-0.4.3-github.xpi",
-          "update_hash": "sha256:8ac878550323c36a7a40e0c4e877931dbeeb06c592489946046a7cdc4e54ecc7",
+          "update_hash": "sha256:68b6df1560a96513bc6282a79c0c864bc30be3cd9d132a9b5fdc5e03b4dc18f3",
           "applications": {
             "gecko": {
               "strict_min_version": "142.0"
