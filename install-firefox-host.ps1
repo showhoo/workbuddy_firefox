@@ -9,6 +9,7 @@ param(
         "workbuddy-firefox@showhoo.dev",
         "workbuddy-firefox-github@showhoo.dev"
     ),
+    [string]$OriginArg = "chrome-extension://kkjblpnnljnmbhaaakgcmfioipgamgii/",
     [string]$HomeDir = $env:USERPROFILE,
     [string]$RegistryBase = "HKCU:\Software\Mozilla\NativeMessagingHosts"
 )
@@ -63,17 +64,25 @@ foreach ($target in $targets) {
         $runtimeRoot = Split-Path $runtimeRoot -Parent
     }
 
+    # Firefox 专用包装脚本：Firefox 启动 native host 时传 [manifestPath, extensionId]，
+    # 而 WorkBuddy 1.3.0 的 browser-extension-native-host.exe 强制校验首个参数必须为 chrome-extension://...
+    $utf8NoBom = [System.Text.UTF8Encoding]::new($false)
+    $wrapperPath = Join-Path $runtimeRoot "$hostName.firefox.cmd"
+    $wrapperContent = "@echo off`r`n`"$nativeHost`" `"$OriginArg`"`r`n"
+    [System.IO.File]::WriteAllText($wrapperPath, $wrapperContent, $utf8NoBom)
+    Write-Host "[OK] wrapper: $wrapperPath"
+
     # Firefox 专用 manifest(独立文件, 避免被 WorkBuddy 自身的清单覆盖)
     $manifestPath = Join-Path $runtimeRoot "$hostName.firefox.json"
     $manifest = @{
         name               = $hostName
         description        = "Browser MCP extension relay"
-        path               = $nativeHost
+        path               = $wrapperPath
         type               = "stdio"
         allowed_extensions = @($allowedExtensions)
     }
     $json = $manifest | ConvertTo-Json -Depth 4
-    [System.IO.File]::WriteAllText($manifestPath, $json)
+    [System.IO.File]::WriteAllText($manifestPath, $json, $utf8NoBom)
     Write-Host "[OK] manifest: $manifestPath (allowed_extensions: $($allowedExtensions -join ', '))"
 
     $regKey = Join-Path $RegistryBase $hostName
